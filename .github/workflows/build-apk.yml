@@ -17,14 +17,16 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+      - name: Generate Release Keystore
+        run: keytool -genkey -v -keystore app/release.keystore -alias jarviskey -keyalg RSA -keysize 2048 -validity 10000 -storepass jarvispass -keypass jarvispass -dname "CN=Jarvis, OU=App, O=Studio, L=IN, S=UP, C=IN"
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build Signed Release APK
+        run: gradle assembleRelease --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Jarvis-Studio-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
